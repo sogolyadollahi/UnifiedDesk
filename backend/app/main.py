@@ -1,15 +1,13 @@
 from fastapi import FastAPI
 
-from app.core.config import settings
 from app.api.routes.health import router as health_router
-
+from app.core.config import settings
 
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
     debug=settings.DEBUG,
 )
-
 
 app.include_router(
     health_router,
@@ -18,9 +16,9 @@ app.include_router(
 )
 
 
-@app.get("/")
-async def root():
+@app.get("/", tags=["Root"])
+async def root() -> dict[str, str]:
     return {
-        "message": "Webhook Reliability Workbench API",
+        "message": f"{settings.APP_NAME} API",
         "version": settings.APP_VERSION,
     }

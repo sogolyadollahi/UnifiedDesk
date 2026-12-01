@@ -1,14 +1,32 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+# config.py -> core -> app -> backend -> repository root
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+
+
 class Settings(BaseSettings):
-    APP_NAME: str = "Webhook Reliability Workbench"
+    APP_NAME: str = "UnifiedDesk"
     APP_VERSION: str = "0.1.0"
-    DEBUG: bool = True
+    DEBUG: bool = False
     API_PREFIX: str = "/api/v1"
 
+    DATABASE_URL: str = (
+        "postgresql+asyncpg://unifieddesk:unifieddesk@localhost:5432/unifieddesk"
+    )
+    SECRET_KEY: str = "local-development-only-change-this-value"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
+    AI_PROVIDER: str = "mock"
+    ANTHROPIC_API_KEY: str | None = None
+
+    TELEGRAM_BOT_TOKEN: str | None = None
+    TELEGRAM_WEBHOOK_SECRET: str | None = None
+
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=REPOSITORY_ROOT / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
