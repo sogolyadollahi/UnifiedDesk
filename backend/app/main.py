@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.routes.auth import router as auth_router
+from app.api.routes.conversations import router as conversations_router
 from app.api.routes.health import router as health_router
 from app.core.config import settings
 
@@ -14,6 +15,12 @@ app.include_router(
     auth_router,
     prefix=settings.API_PREFIX,
     tags=["Authentication"],
+)
+
+app.include_router(
+    conversations_router,
+    prefix=settings.API_PREFIX,
+    tags=["Conversations"],
 )
 
 app.include_router(
