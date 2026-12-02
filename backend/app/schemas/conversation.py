@@ -29,6 +29,8 @@ class TeamSummary(BaseModel):
 
 
 class ConversationSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     customer: CustomerSummary
     channel: str
