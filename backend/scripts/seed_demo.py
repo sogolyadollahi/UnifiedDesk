@@ -14,12 +14,10 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid5
 
 from pwdlib import PasswordHash
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import AsyncSessionLocal
 from app.models import AutomationRule, Customer, Team, User
-from app.models.automation import AutomationLog
 from app.models.conversation import Conversation
 from app.models.enums import (
     AgentStatus,
@@ -142,24 +140,24 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
     await session.flush()
 
     message_specs = [
-        ("conv1", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "I was charged twice for my subscription. Can you check this?", 5, "msg1"),
-        ("conv1", "agent", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "I’m sorry about that. I’m checking the duplicate charge now.", 4, "msg2"),
+        ("conv1", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "I was charged twice for my subscription. Can you check this?", 5, "msg1"),
+        ("conv1", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "I’m sorry about that. I’m checking the duplicate charge now.", 4, "msg2"),
         ("conv1", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "Thank you. I would appreciate a refund if it was duplicated.", 3, "msg3"),
-        ("conv2", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "I cannot verify my email address.", 2, "msg4"),
-        ("conv2", "agent", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "Please check your spam folder and request a new verification link.", 1, "msg5"),
-        ("conv3", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "I sent three messages yesterday and nobody replied.", 18, "msg6"),
-        ("conv3", "agent", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "You’re right to expect a faster response. I’m looking into this.", 17, "msg7"),
-        ("conv4", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "My order UD-4821 has not moved for four days.", 1, "msg8"),
-        ("conv5", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "Could you explain the team plan pricing for 15 users?", 30, "msg9"),
-        ("conv5", "agent", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "Certainly. I can outline the plan and available options.", 29, "msg10"),
-        ("conv6", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "Where can I invite my colleagues to the workspace?", 8, "msg11"),
-        ("conv6", "bot", MessageDirection.OUTBOUND, MessageSenderType.BOT, "You can invite teammates from Settings → Members.", 7, "msg12"),
-        ("conv7", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "When will my invoice be available?", 48, "msg13"),
-        ("conv7", "agent", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "Your invoice is available in Billing → Invoices. I’ve also emailed a copy.", 47, "msg14"),
-        ("conv8", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "Has my package been delivered?", 72, "msg15"),
-        ("conv8", "agent", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "Yes, the carrier confirmed delivery yesterday at 14:20.", 71, "msg16"),
+        ("conv2", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "I cannot verify my email address.", 2, "msg4"),
+        ("conv2", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "Please check your spam folder and request a new verification link.", 1, "msg5"),
+        ("conv3", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "I sent three messages yesterday and nobody replied.", 18, "msg6"),
+        ("conv3", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "You’re right to expect a faster response. I’m looking into this.", 17, "msg7"),
+        ("conv4", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "My order UD-4821 has not moved for four days.", 1, "msg8"),
+        ("conv5", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "Could you explain the team plan pricing for 15 users?", 30, "msg9"),
+        ("conv5", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "Certainly. I can outline the plan and available options.", 29, "msg10"),
+        ("conv6", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "Where can I invite my colleagues to the workspace?", 8, "msg11"),
+        ("conv6", MessageDirection.OUTBOUND, MessageSenderType.BOT, "You can invite teammates from Settings → Members.", 7, "msg12"),
+        ("conv7", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "When will my invoice be available?", 48, "msg13"),
+        ("conv7", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "Your invoice is available in Billing → Invoices. I’ve also emailed a copy.", 47, "msg14"),
+        ("conv8", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "Has my package been delivered?", 72, "msg15"),
+        ("conv8", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "Yes, the carrier confirmed delivery yesterday at 14:20.", 71, "msg16"),
     ]
-    for conv_key, sender, direction, sender_type, content, hours_ago, message_key in message_specs:
+    for conv_key, direction, sender_type, content, hours_ago, message_key in message_specs:
         message = await session.get(Message, demo_id(f"message:{message_key}"))
         if message is None:
             message = Message(id=demo_id(f"message:{message_key}"))
