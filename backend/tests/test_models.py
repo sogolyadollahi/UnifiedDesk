@@ -1,4 +1,5 @@
 from sqlalchemy import ForeignKey, inspect
+from sqlalchemy.orm import configure_mappers
 
 from app.db.base import Base
 from app.models import (
@@ -21,6 +22,7 @@ from app.models.enums import (
 
 
 def test_all_initial_models_are_registered() -> None:
+    configure_mappers()
     expected_tables = {
         "teams",
         "users",
