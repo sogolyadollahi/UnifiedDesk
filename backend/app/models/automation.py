@@ -13,7 +13,7 @@ from app.db.base import Base
 class AutomationRule(Base):
     __tablename__ = "automation_rules"
     __table_args__ = (
-        Index("ix_automation_rules_enabled_order", "enabled", "execution_order"),
+        Index("ix_automation_rules_enabled_order", "enabled", "order"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
