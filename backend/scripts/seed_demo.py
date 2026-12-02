@@ -142,7 +142,7 @@ async def seed_demo_data(session: AsyncSession) -> dict[str, int]:
     message_specs = [
         ("conv1", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "I was charged twice for my subscription. Can you check this?", 5, "msg1"),
         ("conv1", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "I’m sorry about that. I’m checking the duplicate charge now.", 4, "msg2"),
-        ("conv1", "customer", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "Thank you. I would appreciate a refund if it was duplicated.", 3, "msg3"),
+        ("conv1", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "Thank you. I would appreciate a refund if it was duplicated.", 3, "msg3"),
         ("conv2", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "I cannot verify my email address.", 2, "msg4"),
         ("conv2", MessageDirection.OUTBOUND, MessageSenderType.AGENT, "Please check your spam folder and request a new verification link.", 1, "msg5"),
         ("conv3", MessageDirection.INBOUND, MessageSenderType.CUSTOMER, "I sent three messages yesterday and nobody replied.", 18, "msg6"),
