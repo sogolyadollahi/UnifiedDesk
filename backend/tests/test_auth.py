@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
 import jwt
@@ -33,7 +33,9 @@ def _fake_user(password: str = "CorrectHorseBatteryStaple!") -> SimpleNamespace:
 def test_login_returns_signed_access_token() -> None:
     user = _fake_user()
     session = AsyncMock()
-    session.execute.return_value.scalar_one_or_none.return_value = user
+    query_result = MagicMock()
+    query_result.scalar_one_or_none.return_value = user
+    session.execute = AsyncMock(return_value=query_result)
 
     async def override_get_db():
         yield session
@@ -81,7 +83,9 @@ def test_login_rejects_wrong_password() -> None:
 
 def test_login_rejects_unknown_email() -> None:
     session = AsyncMock()
-    session.execute.return_value.scalar_one_or_none.return_value = None
+    query_result = MagicMock()
+    query_result.scalar_one_or_none.return_value = None
+    session.execute = AsyncMock(return_value=query_result)
 
     async def override_get_db():
         yield session
