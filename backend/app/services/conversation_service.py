@@ -160,8 +160,10 @@ async def assign_conversation(
                 detail="Team not found",
             )
 
-    if "assignee_id" in fields_set and assignment.assignee_id is not None:
-        agent = await db.get(User, assignment.assignee_id)
+    if selected_assignee_id is not None and (
+        "assignee_id" in fields_set or "team_id" in fields_set
+    ):
+        agent = await db.get(User, selected_assignee_id)
         if agent is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
