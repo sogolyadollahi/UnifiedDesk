@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
+from uuid import uuid4
 
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
@@ -15,7 +16,7 @@ client = TestClient(app)
 
 def test_cursor_round_trip() -> None:
     timestamp = datetime(2026, 12, 2, 12, 30, tzinfo=UTC)
-    conversation_id = __import__("uuid").uuid4()
+    conversation_id = uuid4()
 
     cursor = encode_cursor(timestamp, conversation_id)
 
@@ -42,9 +43,9 @@ def test_conversation_list_requires_authentication() -> None:
 
 def test_conversation_list_returns_page() -> None:
     now = datetime.now(UTC)
-    customer = SimpleNamespace(id=__import__("uuid").uuid4(), name="Demo Customer")
+    customer = SimpleNamespace(id=uuid4(), name="Demo Customer")
     conversation = SimpleNamespace(
-        id=__import__("uuid").uuid4(),
+        id=uuid4(),
         customer=customer,
         channel="telegram",
         status="open",
@@ -67,7 +68,7 @@ def test_conversation_list_returns_page() -> None:
         yield session
 
     async def override_current_user():
-        return SimpleNamespace(id=__import__("uuid").uuid4())
+        return SimpleNamespace(id=uuid4())
 
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_current_user] = override_current_user
