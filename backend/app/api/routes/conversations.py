@@ -59,25 +59,7 @@ async def read_conversation(
     _current_user: User = Depends(get_current_user),
 ) -> ConversationDetail:
     conversation = await get_conversation(db, conversation_id)
-    return ConversationDetail(
-        id=conversation.id,
-        customer=conversation.customer,
-        channel=conversation.channel,
-        status=conversation.status,
-        priority=conversation.priority,
-        assignee=conversation.assignee,
-        team=conversation.team,
-        tags=conversation.tags,
-        intent=conversation.intent,
-        sentiment=conversation.sentiment,
-        last_message_at=conversation.last_message_at,
-        created_at=conversation.created_at,
-        customer_id=conversation.customer_id,
-        assignee_id=conversation.assignee_id,
-        team_id=conversation.team_id,
-        resolved_at=conversation.resolved_at,
-        updated_at=conversation.updated_at,
-    )
+    return ConversationDetail.model_validate(conversation)
 
 
 @router.patch("/{conversation_id}", response_model=ConversationDetail)
@@ -105,22 +87,4 @@ async def post_assignment(
 
 
 async def read_conversation_from_model(conversation) -> ConversationDetail:
-    return ConversationDetail(
-        id=conversation.id,
-        customer=conversation.customer,
-        channel=conversation.channel,
-        status=conversation.status,
-        priority=conversation.priority,
-        assignee=conversation.assignee,
-        team=conversation.team,
-        tags=conversation.tags,
-        intent=conversation.intent,
-        sentiment=conversation.sentiment,
-        last_message_at=conversation.last_message_at,
-        created_at=conversation.created_at,
-        customer_id=conversation.customer_id,
-        assignee_id=conversation.assignee_id,
-        team_id=conversation.team_id,
-        resolved_at=conversation.resolved_at,
-        updated_at=conversation.updated_at,
-    )
+    return ConversationDetail.model_validate(conversation)
