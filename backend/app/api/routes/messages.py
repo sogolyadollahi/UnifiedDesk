@@ -41,12 +41,11 @@ async def post_message(
     conversation_id: UUID,
     message_data: MessageCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(get_current_user),
 ) -> MessageRead:
     message = await create_agent_message(
         db,
         conversation_id,
-        current_user,
         message_data,
     )
     return MessageRead.model_validate(message)
