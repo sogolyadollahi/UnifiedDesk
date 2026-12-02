@@ -1,5 +1,5 @@
 import base64
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -124,7 +124,7 @@ async def update_conversation(
     values = changes.model_dump(exclude_unset=True)
     if "status" in values and values["status"] is not None:
         if values["status"] == ConversationStatus.RESOLVED:
-            conversation.resolved_at = datetime.now().astimezone()
+            conversation.resolved_at = datetime.now(UTC)
         else:
             conversation.resolved_at = None
         conversation.status = values["status"]
@@ -142,30 +142,41 @@ async def assign_conversation(
     conversation: Conversation,
     assignment: ConversationAssignment,
 ) -> Conversation:
-    if assignment.assignee_id is not None:
-        agent = await db.get(User, assignment.assignee_id)
-        if agent is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Assignee not found",
-            )
-        if assignment.team_id is not None and agent.team_id != assignment.team_id:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Assignee does not belong to the selected team",
-            )
-        conversation.assignee_id = agent.id
+    fields_set = assignment.model_fields_set
+    selected_team_id = (
+        assignment.team_id if "team_id" in fields_set else conversation.team_id
+    )
+    selected_assignee_id = (
+        assignment.assignee_id
+        if "assignee_id" in fields_set
+        else conversation.assignee_id
+    )
 
-    if assignment.team_id is not None:
+    if "team_id" in fields_set and assignment.team_id is not None:
         team = await db.get(Team, assignment.team_id)
         if team is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Team not found",
             )
-        conversation.team_id = team.id
-        if assignment.assignee_id is None:
-            conversation.assignee_id = None
+
+    if "assignee_id" in fields_set and assignment.assignee_id is not None:
+        agent = await db.get(User, assignment.assignee_id)
+        if agent is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Assignee not found",
+            )
+        if selected_team_id is not None and agent.team_id != selected_team_id:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Assignee does not belong to the selected team",
+            )
+
+    if "team_id" in fields_set:
+        conversation.team_id = assignment.team_id
+    if "assignee_id" in fields_set:
+        conversation.assignee_id = selected_assignee_id
 
     await db.commit()
     return await get_conversation(db, conversation.id)
