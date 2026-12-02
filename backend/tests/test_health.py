@@ -23,3 +23,13 @@ def test_health_endpoint() -> None:
         "status": "healthy",
         "service": "unifieddesk",
     }
+
+
+def test_readiness_endpoint() -> None:
+    response = client.get("/api/v1/health/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ready",
+        "database": "connected",
+    }
