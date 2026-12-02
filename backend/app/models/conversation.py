@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -9,6 +10,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Index,
+    JSON,
     String,
     func,
 )
@@ -16,6 +18,12 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.models.enums import ConversationPriority, ConversationStatus
+
+if TYPE_CHECKING:
+    from app.models.customer import Customer
+    from app.models.message import Message
+    from app.models.team import Team
+    from app.models.user import User
 
 
 class Conversation(Base):
@@ -55,7 +63,7 @@ class Conversation(Base):
         ),
         default=ConversationPriority.NORMAL,
     )
-    tags: Mapped[list[str]] = mapped_column(default=list)
+    tags: Mapped[list[str]] = mapped_column(JSON, default=list)
     intent: Mapped[str | None] = mapped_column(String(80), nullable=True)
     sentiment: Mapped[float | None] = mapped_column(Float, nullable=True)
     last_message_at: Mapped[datetime | None] = mapped_column(
@@ -76,15 +84,6 @@ class Conversation(Base):
         back_populates="assigned_conversations", foreign_keys=[assignee_id]
     )
     team: Mapped[Team | None] = relationship(back_populates="conversations")
-    messages: Mapped[list[ConversationMessage]] = relationship(
+    messages: Mapped[list[Message]] = relationship(
         back_populates="conversation", cascade="all, delete-orphan"
     )
-
-
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from app.models.customer import Customer
-    from app.models.message import Message as ConversationMessage
-    from app.models.team import Team
-    from app.models.user import User
