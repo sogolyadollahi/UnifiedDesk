@@ -63,7 +63,9 @@ def test_login_returns_signed_access_token() -> None:
 def test_login_rejects_wrong_password() -> None:
     user = _fake_user()
     session = AsyncMock()
-    session.execute.return_value.scalar_one_or_none.return_value = user
+    query_result = MagicMock()
+    query_result.scalar_one_or_none.return_value = user
+    session.execute = AsyncMock(return_value=query_result)
 
     async def override_get_db():
         yield session
