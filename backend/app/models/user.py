@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import DateTime, Enum, ForeignKey, String, func
@@ -8,6 +9,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.models.enums import AgentStatus, UserRole
+
+if TYPE_CHECKING:
+    from app.models.conversation import Conversation
+    from app.models.team import Team
 
 
 class User(Base):
@@ -46,13 +51,6 @@ class User(Base):
     )
 
     team: Mapped[Team | None] = relationship(back_populates="users")
-    assigned_conversations: Mapped[list[AssignedConversation]] = relationship(
+    assigned_conversations: Mapped[list[Conversation]] = relationship(
         back_populates="assignee", foreign_keys="Conversation.assignee_id"
     )
-
-
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from app.models.conversation import Conversation as AssignedConversation
-    from app.models.team import Team
