@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.conversation import Conversation
 from app.models.enums import MessageDirection, MessageSenderType
 from app.models.message import Message
-from app.models.user import User
 from app.schemas.message import MessageCreate
 
 
@@ -80,7 +79,6 @@ async def list_messages(
 async def create_agent_message(
     db: AsyncSession,
     conversation_id: UUID,
-    agent: User,
     message_data: MessageCreate,
 ) -> Message:
     conversation = await db.get(Conversation, conversation_id)
