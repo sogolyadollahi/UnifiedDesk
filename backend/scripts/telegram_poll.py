@@ -35,8 +35,6 @@ async def main() -> None:
                 updates = await adapter.get_updates(offset=offset, timeout=25)
                 for update in updates:
                     update_id = update.get("update_id")
-                    if isinstance(update_id, int):
-                        offset = update_id + 1
                     response = await client.post(
                         api_base + "/webhooks/telegram",
                         json=update,
@@ -45,6 +43,8 @@ async def main() -> None:
                         },
                     )
                     response.raise_for_status()
+                    if isinstance(update_id, int):
+                        offset = update_id + 1
             except (TelegramAPIError, httpx.HTTPError):
                 logger.exception("Telegram polling/forwarding failed; retrying shortly")
                 await asyncio.sleep(3)
