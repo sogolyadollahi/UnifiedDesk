@@ -9,6 +9,7 @@ from app.realtime.manager import realtime_manager
 from app.schemas.message import MessageRead
 from app.schemas.simulation import SimulatedInboundMessageCreate
 from app.services.simulation_service import receive_simulated_message
+from app.services.automation_service import process_inbound_automations
 
 
 router = APIRouter(prefix="/dev", tags=["Development tools"])
@@ -25,6 +26,7 @@ async def simulate_inbound_message(
         payload.conversation_id,
         payload.content,
     )
+    await process_inbound_automations(db, message)
     message_response = MessageRead.model_validate(message)
     await realtime_manager.publish(
         build_event(
