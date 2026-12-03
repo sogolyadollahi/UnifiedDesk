@@ -30,7 +30,7 @@ class TelegramAdapter:
         payload: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
         timeout: float = 20.0,
-    ) -> dict[str, Any]:
+    ) -> Any:
         try:
             async with httpx.AsyncClient(timeout=timeout) as client:
                 response = await client.post(
@@ -44,8 +44,7 @@ class TelegramAdapter:
         if not isinstance(body, dict) or body.get("ok") is not True:
             description = body.get("description", "Unknown Telegram API error") if isinstance(body, dict) else "Invalid Telegram API response"
             raise TelegramAPIError(str(description))
-        result = body.get("result")
-        return result if isinstance(result, dict) else {}
+        return body.get("result")
 
     async def send_text(self, recipient_id: str, text: str) -> str:
         result = await self._request(
