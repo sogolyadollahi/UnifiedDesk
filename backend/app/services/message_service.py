@@ -80,6 +80,8 @@ async def create_agent_message(
     db: AsyncSession,
     conversation_id: UUID,
     message_data: MessageCreate,
+    *,
+    external_message_id: str | None = None,
 ) -> Message:
     conversation = await db.get(Conversation, conversation_id)
     if conversation is None:
@@ -95,6 +97,7 @@ async def create_agent_message(
         content=message_data.content,
         content_type=message_data.content_type,
         ai_meta={},
+        external_message_id=external_message_id,
     )
     conversation.last_message_at = datetime.now(UTC)
     db.add(message)
