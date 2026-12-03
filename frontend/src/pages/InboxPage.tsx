@@ -177,11 +177,18 @@ export default function InboxPage() {
         items: [...(current?.items ?? []), optimisticMessage],
         next_cursor: current?.next_cursor ?? null
       }));
-      return { previous, queryKey };
+      return { previous, queryKey, optimisticId: optimisticMessage.id };
     },
     onError: (_error, _content, context) => {
-      if (context?.previous) {
+      if (!context) return;
+      if (context.previous) {
         queryClient.setQueryData(context.queryKey, context.previous);
+      } else {
+        queryClient.setQueryData<MessagePage>(context.queryKey, (current) =>
+          current
+            ? { ...current, items: current.items.filter((item) => item.id !== context.optimisticId) }
+            : current
+        );
       }
     },
     onSuccess: () => setDraft(""),
