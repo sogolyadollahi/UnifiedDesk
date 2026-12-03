@@ -28,6 +28,7 @@ async def auto_assign_conversation(
     *,
     strategy: RoutingStrategy = RoutingStrategy.LEAST_LOADED,
     team_id: UUID | None = None,
+    commit: bool = True,
 ) -> Conversation:
     """Assign an active conversation to an online agent in its team.
 
@@ -101,6 +102,7 @@ async def auto_assign_conversation(
     conversation.team_id = selected_team_id
     conversation.assignee_id = selected_agent.id
     await db.flush()
-    await db.commit()
-    await db.refresh(conversation)
+    if commit:
+        await db.commit()
+        await db.refresh(conversation)
     return conversation
