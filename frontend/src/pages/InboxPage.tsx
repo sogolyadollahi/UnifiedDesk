@@ -11,7 +11,7 @@ import {
   sendMessage, simulateInbound, updateConversation
 } from "../api/client";
 import type {
-  Conversation, ConversationPriority, ConversationStatus, Message, RealtimeEvent
+  Conversation, ConversationPriority, ConversationStatus, Message, MessagePage, RealtimeEvent
 } from "../api/types";
 import { useAuthStore } from "../store/auth";
 
@@ -158,8 +158,34 @@ export default function InboxPage() {
 
   const sendMutation = useMutation({
     mutationFn: (content: string) => sendMessage(selectedId!, content),
-    onSuccess: () => {
-      setDraft("");
+    onMutate: async (content) => {
+      const conversationId = selectedId!;
+      const queryKey = ["messages", conversationId] as const;
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<MessagePage>(queryKey);
+      const optimisticMessage: Message = {
+        id: "optimistic-" + Date.now(),
+        conversation_id: conversationId,
+        direction: "out",
+        sender_type: "agent",
+        content,
+        content_type: "text",
+        ai_meta: {},
+        created_at: new Date().toISOString()
+      };
+      queryClient.setQueryData<MessagePage>(queryKey, (current) => ({
+        items: [...(current?.items ?? []), optimisticMessage],
+        next_cursor: current?.next_cursor ?? null
+      }));
+      return { previous, queryKey };
+    },
+    onError: (_error, _content, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous);
+      }
+    },
+    onSuccess: () => setDraft(""),
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["messages", selectedId] });
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
     }
