@@ -78,7 +78,9 @@ def test_message_list_returns_messages_in_response() -> None:
 def test_send_agent_message_creates_outbound_message() -> None:
     conversation_id = uuid4()
     agent = SimpleNamespace(id=uuid4())
-    conversation = SimpleNamespace(id=conversation_id, last_message_at=None)
+    conversation = SimpleNamespace(
+        id=conversation_id, channel="webchat", last_message_at=None
+    )
     session = AsyncMock()
     session.get = AsyncMock(return_value=conversation)
     session.add = MagicMock()
