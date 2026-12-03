@@ -115,3 +115,28 @@ def test_telegram_webhook_rejects_invalid_secret(monkeypatch: pytest.MonkeyPatch
         app.dependency_overrides.clear()
 
     assert response.status_code == 403
+
+
+def test_telegram_webhook_accepts_valid_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "TELEGRAM_BOT_TOKEN", "test-token")
+    monkeypatch.setattr(settings, "TELEGRAM_WEBHOOK_SECRET", "expected-secret")
+    receive = AsyncMock(return_value=None)
+    monkeypatch.setattr("app.api.routes.webhooks.receive_telegram_update", receive)
+    session = AsyncMock()
+
+    async def override_get_db():
+        yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        response = client.post(
+            "/api/v1/webhooks/telegram",
+            json={"update_id": 1},
+            headers={"X-Telegram-Bot-Api-Secret-Token": "expected-secret"},
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert response.json() == {"ok": True}
+    receive.assert_awaited_once()
