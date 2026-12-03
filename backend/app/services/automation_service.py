@@ -200,6 +200,7 @@ async def execute_automations(
     *,
     trigger: str,
     content: str,
+    is_first_message: bool = False,
 ) -> list[dict[str, Any]]:
     """Evaluate enabled rules and persist an audit log for each matched rule."""
     rules_result = await db.execute(
@@ -264,7 +265,11 @@ def dry_run_rule(
     is_first_message: bool = False,
 ) -> bool:
     return rule_matches(
-        rule, trigger=trigger, content=content, sentiment=sentiment
+        rule,
+        trigger=trigger,
+        content=content,
+        sentiment=sentiment,
+        is_first_message=is_first_message,
     )
 
 
