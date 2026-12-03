@@ -23,6 +23,10 @@ def test_simulated_inbound_message_is_persisted_and_returned() -> None:
     )
     session = AsyncMock()
     session.get = AsyncMock(return_value=conversation)
+    empty_rules_result = MagicMock()
+    empty_rules_result.scalars.return_value.all.return_value = []
+    session.execute = AsyncMock(return_value=empty_rules_result)
+    session.scalar = AsyncMock(return_value=1)
     session.add = MagicMock()
 
     async def refresh_message(message) -> None:
