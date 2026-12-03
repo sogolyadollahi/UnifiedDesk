@@ -6,6 +6,7 @@ from app.api.routes.dev import router as dev_router
 from app.api.routes.health import router as health_router
 from app.api.routes.messages import router as messages_router
 from app.api.routes.realtime import router as realtime_router
+from app.api.routes.routing import router as routing_router
 from app.api.routes.webhooks import router as webhooks_router
 from app.core.config import settings
 
@@ -40,6 +41,11 @@ app.include_router(
 
 app.include_router(
     realtime_router,
+    prefix=settings.API_PREFIX,
+)
+
+app.include_router(
+    routing_router,
     prefix=settings.API_PREFIX,
 )
 
