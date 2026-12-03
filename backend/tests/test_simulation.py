@@ -73,12 +73,23 @@ def test_simulated_inbound_message_requires_authentication() -> None:
 
 
 def test_simulated_inbound_message_rejects_blank_content() -> None:
-    response = client.post(
-        "/api/v1/dev/simulate-inbound",
-        json={
-            "conversation_id": str(uuid4()),
-            "content": "   ",
-        },
-    )
+    async def override_get_db():
+        yield AsyncMock()
+
+    async def override_current_user():
+        return SimpleNamespace(id=uuid4())
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_current_user
+    try:
+        response = client.post(
+            "/api/v1/dev/simulate-inbound",
+            json={
+                "conversation_id": str(uuid4()),
+                "content": "   ",
+            },
+        )
+    finally:
+        app.dependency_overrides.clear()
 
     assert response.status_code == 422
