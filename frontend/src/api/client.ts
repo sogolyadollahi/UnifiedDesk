@@ -85,10 +85,14 @@ export function updateConversation(
   });
 }
 
-export function assignConversation(conversationId: string, assigneeId: string) {
+export function assignConversation(
+  conversationId: string,
+  assigneeId: string,
+  teamId: string | null
+) {
   return request<ConversationDetail>("/conversations/" + conversationId + "/assign", {
     method: "POST",
-    body: JSON.stringify({ assignee_id: assigneeId })
+    body: JSON.stringify({ assignee_id: assigneeId, team_id: teamId })
   });
 }
 
