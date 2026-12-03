@@ -7,45 +7,12 @@ from sqlalchemy import cast, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.channels.telegram import parse_telegram_message
+
 from app.models.conversation import Conversation
 from app.models.customer import Customer
 from app.models.enums import ConversationStatus, MessageDirection, MessageSenderType
 from app.models.message import Message
-
-
-def parse_telegram_message(update: dict[str, Any]) -> dict[str, str] | None:
-    """Normalize a Telegram update into the channel-neutral fields we persist."""
-    message = update.get("message")
-    if not isinstance(message, dict):
-        return None
-
-    chat = message.get("chat")
-    sender = message.get("from") or {}
-    if not isinstance(chat, dict) or chat.get("id") is None:
-        return None
-
-    content = message.get("text") or message.get("caption")
-    if not isinstance(content, str) or not content.strip():
-        return None
-
-    first_name = sender.get("first_name", "") if isinstance(sender, dict) else ""
-    last_name = sender.get("last_name", "") if isinstance(sender, dict) else ""
-    username = sender.get("username", "") if isinstance(sender, dict) else ""
-    display_name = " ".join(part for part in (first_name, last_name) if part).strip()
-    if not display_name and username:
-        display_name = f"@{username}"
-
-    message_id = message.get("message_id")
-    if message_id is None:
-        return None
-
-    return {
-        "chat_id": str(chat["id"]),
-        "message_id": str(message_id),
-        "content": content.strip(),
-        "customer_name": display_name or "Telegram customer",
-        "username": str(username),
-    }
 
 
 async def receive_telegram_update(
