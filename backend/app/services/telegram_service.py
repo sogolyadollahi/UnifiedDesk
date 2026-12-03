@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy import cast, select
 from sqlalchemy.dialects.postgresql import JSONB
@@ -9,7 +10,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.telegram import parse_telegram_message
-
 from app.models.conversation import Conversation
 from app.models.customer import Customer
 from app.models.enums import ConversationStatus, MessageDirection, MessageSenderType
@@ -93,7 +93,9 @@ async def receive_telegram_update(
     return message
 
 
-async def get_telegram_chat_id(db: AsyncSession, conversation_id) -> str | None:
+async def get_telegram_chat_id(
+    db: AsyncSession, conversation_id: UUID
+) -> str | None:
     conversation = await db.get(Conversation, conversation_id)
     if conversation is None or conversation.channel != "telegram":
         return None
