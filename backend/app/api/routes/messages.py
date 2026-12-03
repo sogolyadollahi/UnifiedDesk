@@ -6,6 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models.user import User
+from app.realtime.events import build_event
+from app.realtime.manager import realtime_manager
 from app.schemas.message import MessageCreate, MessageListResponse, MessageRead
 from app.services.message_service import create_agent_message, list_messages
 
@@ -48,4 +50,20 @@ async def post_message(
         conversation_id,
         message_data,
     )
-    return MessageRead.model_validate(message)
+    message_response = MessageRead.model_validate(message)
+    await realtime_manager.publish(
+        build_event(
+            "message.created",
+            {
+                "conversation_id": str(message.conversation_id),
+                "message": message_response.model_dump(mode="json"),
+            },
+        )
+    )
+    await realtime_manager.publish(
+        build_event(
+            "conversation.updated",
+            {"conversation_id": str(message.conversation_id)},
+        )
+    )
+    return message_response
