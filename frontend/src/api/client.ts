@@ -15,7 +15,9 @@ async function request<T>(
   options: RequestInit = {},
   token?: string | null
 ): Promise<T> {
-  const accessToken = token ?? localStorage.getItem("unifieddesk_access_token");
+  const accessToken = token === undefined
+    ? localStorage.getItem("unifieddesk_access_token")
+    : token;
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
   if (options.body) headers.set("Content-Type", "application/json");
