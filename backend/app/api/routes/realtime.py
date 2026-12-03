@@ -1,17 +1,15 @@
-import json
+from typing import Literal
 from uuid import UUID
 
 import jwt
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ValidationError
-from typing import Literal
 
 from app.core.security import decode_access_token
 from app.db.session import AsyncSessionLocal
 from app.models.user import User
 from app.realtime.events import build_event
 from app.realtime.manager import realtime_manager
-
 
 router = APIRouter()
 
