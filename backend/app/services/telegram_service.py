@@ -5,6 +5,7 @@ from typing import Any
 
 from sqlalchemy import cast, select
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.telegram import parse_telegram_message
@@ -78,7 +79,16 @@ async def receive_telegram_update(
     )
     conversation.last_message_at = now
     db.add(message)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        duplicate = await db.scalar(
+            select(Message).where(Message.external_message_id == external_id)
+        )
+        if duplicate is not None:
+            return None
+        raise
     await db.refresh(message)
     return message
 
