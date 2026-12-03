@@ -105,6 +105,7 @@ export default function InboxPage() {
     let disposed = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let heartbeat: ReturnType<typeof setInterval> | undefined;
+    let typingTimer: ReturnType<typeof setTimeout> | undefined;
     let socket: WebSocket | null = null;
 
     const connect = () => {
@@ -125,8 +126,15 @@ export default function InboxPage() {
       socket.onmessage = (event) => {
         try {
           const message = JSON.parse(event.data) as RealtimeEvent;
-          if (message.type === "typing.started") setTypingAgent(true);
-          if (message.type === "typing.stopped") setTypingAgent(false);
+          if (message.type === "typing.started") {
+            setTypingAgent(true);
+            if (typingTimer) clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => setTypingAgent(false), 2500);
+          }
+          if (message.type === "typing.stopped") {
+            if (typingTimer) clearTimeout(typingTimer);
+            setTypingAgent(false);
+          }
           if (message.type === "message.created" || message.type === "conversation.updated" || message.type === "conversation.assigned") {
             queryClient.invalidateQueries({ queryKey: ["conversations"] });
             queryClient.invalidateQueries({ queryKey: ["conversation"] });
@@ -140,6 +148,7 @@ export default function InboxPage() {
         setConnected(false);
         setTypingAgent(false);
         if (heartbeat) clearInterval(heartbeat);
+        if (typingTimer) clearTimeout(typingTimer);
         socketRef.current = null;
         if (!disposed) retryTimer = setTimeout(connect, 1800);
       };
@@ -151,6 +160,7 @@ export default function InboxPage() {
       disposed = true;
       if (retryTimer) clearTimeout(retryTimer);
       if (heartbeat) clearInterval(heartbeat);
+      if (typingTimer) clearTimeout(typingTimer);
       socket?.close();
       socketRef.current = null;
     };
