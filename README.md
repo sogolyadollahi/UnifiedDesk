@@ -111,3 +111,8 @@ npm run build
 - Keep external integrations optional for local development and tests.
 - Test core behavior independently of network services.
 - Prefer readable, explainable implementations over unnecessary abstractions.
+
+
+## Telegram channel integration
+
+The Telegram Bot API adapter supports inbound customer text messages, outbound agent replies, local long polling, and secret-validated webhooks. See [Telegram integration setup](docs/telegram.md) for configuration and run instructions.
