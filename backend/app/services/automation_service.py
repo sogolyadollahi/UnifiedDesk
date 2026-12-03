@@ -86,6 +86,7 @@ def rule_matches(
     trigger: str,
     content: str,
     sentiment: float | None,
+    is_first_message: bool = False,
 ) -> bool:
     if rule.trigger != trigger:
         return False
@@ -102,7 +103,7 @@ def rule_matches(
         return sentiment is not None and sentiment < threshold
     if trigger == "message_received":
         if conditions.get("is_first_message") is True:
-            return False
+            return is_first_message
         return True
     if trigger == "agent_unavailable":
         return True
@@ -169,6 +170,7 @@ async def _apply_action(
                 conversation,
                 strategy=RoutingStrategy.LEAST_LOADED,
                 team_id=team_id,
+                commit=False,
             )
         except NoAvailableAgentError:
             conversation.assignee_id = None
@@ -214,6 +216,7 @@ async def execute_automations(
             trigger=trigger,
             content=content,
             sentiment=conversation.sentiment,
+            is_first_message=is_first_message,
         ):
             continue
 
@@ -258,7 +261,38 @@ def dry_run_rule(
     trigger: str,
     content: str,
     sentiment: float | None,
+    is_first_message: bool = False,
 ) -> bool:
     return rule_matches(
         rule, trigger=trigger, content=content, sentiment=sentiment
     )
+
+
+async def process_inbound_automations(
+    db: AsyncSession, message: Message
+) -> list[dict[str, Any]]:
+    """Run all message-related triggers after an inbound message is persisted."""
+    from sqlalchemy import func
+
+    conversation = await db.get(Conversation, message.conversation_id)
+    if conversation is None:
+        return []
+    message_count = await db.scalar(
+        select(func.count(Message.id)).where(
+            Message.conversation_id == message.conversation_id
+        )
+    )
+    is_first_message = message_count == 1
+    outcomes: list[dict[str, Any]] = []
+    for trigger in ("message_received", "keyword_match", "sentiment_negative"):
+        outcomes.extend(
+            await execute_automations(
+                db,
+                conversation,
+                trigger=trigger,
+                content=message.content,
+                is_first_message=is_first_message,
+            )
+        )
+        conversation = await db.get(Conversation, message.conversation_id)
+    return outcomes
