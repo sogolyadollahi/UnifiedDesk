@@ -8,6 +8,22 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: unifieddesk
+          POSTGRES_USER: unifieddesk
+          POSTGRES_PASSWORD: unifieddesk
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U unifieddesk -d unifieddesk"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://unifieddesk:unifieddesk@localhost:5432/unifieddesk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
