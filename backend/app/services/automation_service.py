@@ -234,6 +234,7 @@ async def execute_automations(
                     details={"trigger": trigger, "actions_executed": executed},
                 )
             )
+            await db.commit()
             outcomes.append({"rule_id": str(rule.id), "succeeded": True})
         except Exception as exc:
             await db.rollback()
@@ -248,11 +249,11 @@ async def execute_automations(
                     error_message=str(exc)[:1000],
                 )
             )
+            await db.commit()
             outcomes.append(
                 {"rule_id": str(rule.id), "succeeded": False, "error": str(exc)}
             )
 
-    await db.commit()
     return outcomes
 
 
