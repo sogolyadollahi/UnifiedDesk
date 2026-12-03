@@ -7,6 +7,8 @@ from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models.enums import ConversationStatus
 from app.models.user import User
+from app.realtime.events import build_event
+from app.realtime.manager import realtime_manager
 from app.schemas.conversation import (
     ConversationAssignment,
     ConversationDetail,
@@ -71,7 +73,19 @@ async def patch_conversation(
 ) -> ConversationDetail:
     conversation = await get_conversation(db, conversation_id)
     updated = await update_conversation(db, conversation, changes)
-    return await read_conversation_from_model(updated)
+    response = ConversationDetail.model_validate(updated)
+    await realtime_manager.publish(
+        build_event(
+            "conversation.updated",
+            {
+                "conversation_id": str(updated.id),
+                "status": updated.status.value,
+                "priority": updated.priority.value,
+                "tags": updated.tags,
+            },
+        )
+    )
+    return response
 
 
 @router.post("/{conversation_id}/assign", response_model=ConversationDetail)
@@ -83,8 +97,21 @@ async def post_assignment(
 ) -> ConversationDetail:
     conversation = await get_conversation(db, conversation_id)
     updated = await assign_conversation(db, conversation, assignment)
-    return await read_conversation_from_model(updated)
-
-
-async def read_conversation_from_model(conversation) -> ConversationDetail:
-    return ConversationDetail.model_validate(conversation)
+    response = ConversationDetail.model_validate(updated)
+    await realtime_manager.publish(
+        build_event(
+            "conversation.assigned",
+            {
+                "conversation_id": str(updated.id),
+                "assignee_id": str(updated.assignee_id) if updated.assignee_id else None,
+                "team_id": str(updated.team_id) if updated.team_id else None,
+            },
+        )
+    )
+    await realtime_manager.publish(
+        build_event(
+            "conversation.updated",
+            {"conversation_id": str(updated.id)},
+        )
+    )
+    return response
