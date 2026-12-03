@@ -227,7 +227,7 @@ export default function InboxPage() {
   });
 
   const assignMutation = useMutation({
-    mutationFn: () => assignConversation(selectedId!, user!.id),
+    mutationFn: () => assignConversation(selectedId!, user!.id, user!.team_id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conversation", selectedId] });
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
@@ -395,7 +395,7 @@ export default function InboxPage() {
             <div className="customer-profile">
               <div className="customer-avatar profile-large">{initials(detail.customer.name)}</div>
               <h2>{detail.customer.name ?? "Unknown customer"}</h2>
-              <span>Customer since {new Date(detail.created_at).toLocaleDateString([], { month: "short", year: "numeric" })}</span>
+              <span>Conversation started {new Date(detail.created_at).toLocaleDateString([], { month: "short", day: "numeric" })}</span>
             </div>
             <div className="detail-section">
               <div className="detail-section-title">ASSIGNMENT <button className="text-action small" onClick={() => assignMutation.mutate()} disabled={assignMutation.isPending}><Plus size={13} />Assign to me</button></div>
