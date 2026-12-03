@@ -11,6 +11,7 @@ from app.realtime.events import build_event
 from app.realtime.manager import realtime_manager
 from app.schemas.message import MessageRead
 from app.services.telegram_service import receive_telegram_update
+from app.services.automation_service import process_inbound_automations
 
 router = APIRouter(prefix="/webhooks", tags=["Webhooks"])
 
@@ -58,5 +59,6 @@ async def telegram_webhook(
 
     message = await receive_telegram_update(db, update)
     if message is not None:
+        await process_inbound_automations(db, message)
         await publish_inbound_message(message)
     return {"ok": True}
