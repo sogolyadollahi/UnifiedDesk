@@ -95,10 +95,10 @@ def test_copilot_endpoint_returns_analysis_and_updates_conversation() -> None:
     body = response.json()
     assert body["conversation_id"] == str(conversation_id)
     assert body["provider"] == "mock"
-    assert body["intent"] == "general_inquiry"
+    assert body["intent"] == "order_status"
     assert body["sentiment_label"] == "positive"
     assert body["suggested_reply"]
-    assert conversation.intent == "general_inquiry"
+    assert conversation.intent == "order_status"
     assert conversation.sentiment == 0.65
     session.commit.assert_awaited_once()
 
