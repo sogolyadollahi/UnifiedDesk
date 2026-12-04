@@ -99,6 +99,10 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
   const detail = selectedConversation.data;
 
   useEffect(() => {
+    setCopilotResult(null);
+  }, [selectedId]);
+
+  useEffect(() => {
     messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, selectedId]);
 
