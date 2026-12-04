@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "UnifiedDesk"
     APP_VERSION: str = "0.1.0"
     DEBUG: bool = False
+    ENABLE_DEMO_TOOLS: bool = False
     API_PREFIX: str = "/api/v1"
 
     DATABASE_URL: str = (
@@ -21,6 +22,7 @@ class Settings(BaseSettings):
 
     AI_PROVIDER: str = "mock"
     ANTHROPIC_API_KEY: str | None = None
+    ANTHROPIC_MODEL: str = "claude-haiku-4-5-20251001"
 
     TELEGRAM_BOT_TOKEN: str | None = None
     TELEGRAM_WEBHOOK_SECRET: str | None = None
