@@ -7,11 +7,11 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
-  assignConversation, autoAssignConversation, getConversation, getConversations, getMessages,
+  analyzeConversation, assignConversation, autoAssignConversation, getConversation, getConversations, getMessages,
   sendMessage, simulateInbound, updateConversation
 } from "../api/client";
 import type {
-  Conversation, ConversationPriority, ConversationStatus, Message, MessagePage, RealtimeEvent, RoutingStrategy
+  CopilotResult, Conversation, ConversationPriority, ConversationStatus, Message, MessagePage, RealtimeEvent, RoutingStrategy
 } from "../api/types";
 import { useAuthStore } from "../store/auth";
 
@@ -67,7 +67,7 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
   const [tagDraft, setTagDraft] = useState("");
   const [typingAgent, setTypingAgent] = useState(false);
   const [connected, setConnected] = useState(false);
-  const [routingStrategy, setRoutingStrategy] = useState<RoutingStrategy>("least_loaded");
+  const [routingStrategy, setRoutingStrategy] = useState<RoutingStrategy>("least_loaded");\n  const [copilotResult, setCopilotResult] = useState<CopilotResult | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const messageEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -243,7 +243,7 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
     }
   });
 
-  const channelOptions = useMemo(
+  const copilotMutation = useMutation({\n    mutationFn: () => analyzeConversation(selectedId!),\n    onSuccess: (result) => {\n      setCopilotResult(result);\n      queryClient.invalidateQueries({ queryKey: ["conversation", selectedId] });\n      queryClient.invalidateQueries({ queryKey: ["conversations"] });\n    }\n  });\n\n  const channelOptions = useMemo(
     () => Array.from(new Set((conversationQuery.data?.items ?? []).map((item) => item.channel))),
     [conversationQuery.data]
   );
@@ -366,7 +366,7 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
             </div>
             <div className="composer-wrap">
               {sendMutation.isError && <div className="inline-error">{sendMutation.error.message}</div>}
-              {inboundMutation.isError && <div className="inline-error">{inboundMutation.error.message}</div>}
+              {inboundMutation.isError && <div className="inline-error">{inboundMutation.error.message}</div>}\n              {copilotMutation.isError && <div className="inline-error">{copilotMutation.error.message}</div>}
               <form className="composer" onSubmit={handleSend}>
                 <textarea
                   value={draft}
@@ -384,7 +384,7 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
                 <div className="composer-footer">
                   <div className="composer-tools">
                     <button type="button" className="icon-button subtle" title="Attachments (not implemented)" disabled><Paperclip size={16} /></button>
-                    <button type="button" className="icon-button subtle" title="AI copilot (next milestone)" disabled><Sparkles size={16} /></button>
+                    <button type="button" className="copilot-trigger" title="Analyze this conversation with AI" onClick={() => copilotMutation.mutate()} disabled={copilotMutation.isPending || messages.length === 0}><Sparkles size={14} />{copilotMutation.isPending ? "Analyzing…" : "AI Copilot"}</button>
                     <span className="composer-hint">Shift + Enter for a new line</span>
                   </div>
                   <div className="composer-actions">
