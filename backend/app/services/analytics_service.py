@@ -10,6 +10,7 @@ from app.models.conversation import Conversation
 from app.models.enums import (
     ConversationStatus,
     MessageDirection,
+    MessageSenderType,
 )
 from app.models.message import Message
 from app.models.user import User
@@ -88,6 +89,7 @@ async def get_analytics_overview(
                     _as_utc(message.created_at)
                     for message in thread
                     if message.direction == MessageDirection.OUTBOUND
+                    and message.sender_type == MessageSenderType.AGENT
                     and _as_utc(message.created_at) >= first_inbound
                 ),
                 None,
