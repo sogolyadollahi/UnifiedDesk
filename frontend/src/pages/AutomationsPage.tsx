@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
   Activity, ArrowLeft, Bot, CheckCircle2, CircleAlert, Clock3, FlaskConical,
-  ListChecks, LoaderCircle, Plus, Power, RefreshCw, Save, Trash2, Workflow, X
+  ListChecks, LoaderCircle, Power, RefreshCw, Save, Trash2, Workflow, X
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -172,7 +172,7 @@ export default function AutomationsPage({ onNavigate }: { onNavigate: () => void
       enabled: true,
       trigger: form.trigger,
       conditions,
-      actions: [action],
+      actions: [action, ...(rules.find((rule) => rule.id === editingId)?.actions.slice(1) ?? [])],
       execution_order: Number(form.execution_order) || 100
     });
   }
@@ -230,7 +230,7 @@ export default function AutomationsPage({ onNavigate }: { onNavigate: () => void
             <form className="automation-form" onSubmit={submitRule}>
               <label>Rule name<input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="e.g. Route billing questions" maxLength={120} required /></label>
               <label>When this happens<select value={form.trigger} onChange={(event) => setForm({ ...form, trigger: event.target.value as AutomationTrigger })}>
-                {Object.entries(triggerLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                {Object.entries(triggerLabels).map(([value, label]) => <option key={value} value={value} disabled={value === "agent_unavailable"}>{value === "agent_unavailable" ? label + " (coming soon)" : label}</option>)}
               </select></label>
               {form.trigger === "keyword_match" && <label>Keywords <small>Separate multiple keywords with commas</small><input value={form.keyword} onChange={(event) => setForm({ ...form, keyword: event.target.value })} placeholder="refund, billing, invoice" required /></label>}
               {form.trigger === "sentiment_negative" && <div className="automation-note"><Activity size={14} /> Runs when a conversation already has a sentiment score below -0.5. Sentiment scoring is provided by the AI milestone.</div>}
