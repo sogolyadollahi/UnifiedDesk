@@ -76,3 +76,68 @@ export interface RealtimeEvent {
   occurred_at: string;
   payload: Record<string, unknown>;
 }
+
+ 
+export type AutomationTrigger =
+  | "message_received"
+  | "keyword_match"
+  | "sentiment_negative"
+  | "agent_unavailable";
+
+export type AutomationActionType =
+  | "add_tag"
+  | "set_priority"
+  | "assign_to_team"
+  | "escalate_to_human"
+  | "send_auto_reply";
+
+export type RoutingStrategy = "round_robin" | "least_loaded";
+
+export interface AutomationAction {
+  type: AutomationActionType;
+  value?: string;
+}
+
+export interface AutomationRule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  trigger: AutomationTrigger;
+  conditions: Record<string, unknown>;
+  actions: AutomationAction[];
+  execution_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AutomationRulePayload {
+  name: string;
+  enabled: boolean;
+  trigger: AutomationTrigger;
+  conditions: Record<string, unknown>;
+  actions: AutomationAction[];
+  execution_order: number;
+}
+
+export interface AutomationLog {
+  id: string;
+  rule_id: string | null;
+  conversation_id: string | null;
+  succeeded: boolean;
+  details: Record<string, unknown>;
+  error_message: string | null;
+  created_at: string;
+}
+
+export interface AutomationDryRunResult {
+  matched: boolean;
+  rule_id: string;
+  rule_name: string;
+  actions: AutomationAction[];
+}
+
+export interface RoutingResult {
+  conversation: ConversationDetail;
+  strategy: RoutingStrategy;
+  assigned_agent_id: string;
+}
