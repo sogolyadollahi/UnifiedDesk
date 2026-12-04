@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity, ArrowDownLeft, Check, CheckCheck, ChevronDown, Headset, Inbox,
+  Activity, ArrowDownLeft, BarChart3, Check, CheckCheck, ChevronDown, Headset, Inbox,
   LifeBuoy, LogOut, MessageCircle, MoreHorizontal, Paperclip, Plus, Search,
   Send, ShieldCheck, Sparkles, Tag, Wifi, WifiOff, X, Workflow, Route
 } from "lucide-react";
@@ -56,7 +56,7 @@ function initials(name: string | null | undefined) {
   return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 }
 
-export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
+export default function InboxPage({ onNavigate }: { onNavigate: (page: "inbox" | "automations" | "analytics") => void }) {
   const queryClient = useQueryClient();
   const { token, user, logout } = useAuthStore();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("open");
@@ -306,7 +306,8 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
         </div>
         <div className="sidebar-section-label">WORKSPACE</div>
         <button className="sidebar-link active"><Inbox size={17} /><span>Inbox</span><span className="sidebar-count">{conversations.length}</span></button>
-        <button className="sidebar-link" onClick={onNavigate}><Workflow size={17} /><span>Automations</span></button>
+        <button className="sidebar-link" onClick={() => onNavigate("automations")}><Workflow size={17} /><span>Automations</span></button>
+        <button className="sidebar-link" onClick={() => onNavigate("analytics")}><BarChart3 size={17} /><span>Analytics</span></button>
         <div className="sidebar-section-label channels-label">CHANNELS</div>
         <button className={"channel-link " + (channelFilter === "all" ? "selected" : "")} onClick={() => setChannelFilter("all")}><span className="channel-dot all-dot"><MessageCircle size={12} /></span>All channels</button>
         {channelOptions.map((channel) => (
