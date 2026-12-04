@@ -14,7 +14,7 @@ ANTHROPIC_API_KEY=your-anthropic-api-key
 ANTHROPIC_MODEL=claude-3-5-haiku-latest
 ```
 
-Restart the backend after changing provider settings. Keep API keys out of source control and logs. If Anthropic is selected without a key, the API returns a configuration error. If the provider request fails or returns invalid structured data, the API returns a provider error rather than silently switching providers.
+When Anthropic is enabled, conversation message content is transmitted to Anthropic for processing. Confirm that this is permitted by your data-handling requirements before enabling it. Restart the backend after changing provider settings. Keep API keys out of source control and logs. If Anthropic is selected without a key, the API returns a configuration error. If the provider request fails or returns invalid structured data, the API returns a provider error rather than silently switching providers.
 
 ## API
 
