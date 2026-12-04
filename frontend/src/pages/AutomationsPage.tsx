@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import {
   Activity, ArrowLeft, Bot, CheckCircle2, CircleAlert, Clock3, FlaskConical,
   ListChecks, LoaderCircle, Plus, Power, RefreshCw, Save, Trash2, Workflow, X
@@ -67,7 +67,6 @@ export default function AutomationsPage({ onNavigate }: { onNavigate: () => void
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [sampleContent, setSampleContent] = useState("I need help with my order. This is really frustrating.");
-  const [dryRunRuleId, setDryRunRuleId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
 
   const rulesQuery = useQuery({
@@ -120,14 +119,7 @@ export default function AutomationsPage({ onNavigate }: { onNavigate: () => void
       content: sampleContent,
       sentiment: -0.8
     }),
-    onMutate: (rule) => setDryRunRuleId(rule.id),
-    onSettled: () => setDryRunRuleId(null)
   });
-
-  const selectedRule = useMemo(
-    () => rules.find((rule) => rule.id === dryRunMutation.variables?.id),
-    [rules, dryRunMutation.variables]
-  );
 
   useEffect(() => {
     if (!notice) return;
