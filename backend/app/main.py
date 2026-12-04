@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.routes.ai import router as ai_router
+from app.api.routes.analytics import router as analytics_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.automations import router as automations_router
 from app.api.routes.conversations import router as conversations_router
@@ -22,6 +23,11 @@ app.include_router(
     auth_router,
     prefix=settings.API_PREFIX,
     tags=["Authentication"],
+)
+
+app.include_router(
+    analytics_router,
+    prefix=settings.API_PREFIX,
 )
 
 app.include_router(
