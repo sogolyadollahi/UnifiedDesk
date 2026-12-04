@@ -102,3 +102,62 @@ export function simulateInbound(conversationId: string, content: string) {
     body: JSON.stringify({ conversation_id: conversationId, content })
   });
 }
+
+ 
+import type {
+  AutomationDryRunResult,
+  AutomationLog,
+  AutomationRule,
+  AutomationRulePayload,
+  RoutingResult,
+  RoutingStrategy
+} from "./types";
+
+export function getAutomationRules() {
+  return request<AutomationRule[]>("/automations/rules");
+}
+
+export function createAutomationRule(payload: AutomationRulePayload) {
+  return request<AutomationRule>("/automations/rules", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+export function updateAutomationRule(
+  ruleId: string,
+  changes: Partial<AutomationRulePayload>
+) {
+  return request<AutomationRule>("/automations/rules/" + ruleId, {
+    method: "PATCH",
+    body: JSON.stringify(changes)
+  });
+}
+
+export function deleteAutomationRule(ruleId: string) {
+  return request<void>("/automations/rules/" + ruleId, { method: "DELETE" });
+}
+
+export function getAutomationLogs(limit = 50) {
+  return request<AutomationLog[]>("/automations/logs?limit=" + limit);
+}
+
+export function dryRunAutomationRule(
+  ruleId: string,
+  payload: { trigger: string; content: string; sentiment?: number }
+) {
+  return request<AutomationDryRunResult>(
+    "/automations/rules/" + ruleId + "/dry-run",
+    { method: "POST", body: JSON.stringify(payload) }
+  );
+}
+
+export function autoAssignConversation(
+  conversationId: string,
+  strategy: RoutingStrategy
+) {
+  return request<RoutingResult>("/routing/conversations/" + conversationId + "/assign", {
+    method: "POST",
+    body: JSON.stringify({ strategy })
+  });
+}
