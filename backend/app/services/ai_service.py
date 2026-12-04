@@ -27,10 +27,10 @@ async def analyze_conversation(
     result = await db.execute(
         select(Message)
         .where(Message.conversation_id == conversation_id)
-        .order_by(Message.created_at.asc(), Message.id.asc())
+        .order_by(Message.created_at.desc(), Message.id.desc())
         .limit(100)
     )
-    messages = list(result.scalars().all())
+    messages = list(reversed(result.scalars().all()))
     if not messages:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
