@@ -18,7 +18,8 @@ UnifiedDesk is an independent portfolio-scale omnichannel customer-communication
 - Telegram Bot API integration for inbound messages and outbound agent replies.
 - Team-based automatic routing with round-robin and least-loaded strategies.
 - Configurable automation rules, supported actions, dry-run evaluation, and execution logs.
-- AI copilot with summaries, intent classification, sentiment scoring, and human-reviewed reply drafts.\n- Operations analytics dashboard with conversation trends, response/resolution times, channel mix, and agent workload.
+- AI copilot with summaries, intent classification, sentiment scoring, and human-reviewed reply drafts.
+- Operations analytics dashboard with conversation trends, response/resolution times, channel mix, and agent workload.
 
 ## Technology
 
