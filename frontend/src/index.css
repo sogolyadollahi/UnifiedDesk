@@ -179,3 +179,89 @@
 @media(max-width:1250px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-primary-grid{grid-template-columns:minmax(0,1.4fr) minmax(240px,.8fr)}}
 @media(max-width:950px){.analytics-shell{grid-template-columns:190px minmax(0,1fr)}.analytics-primary-grid,.analytics-secondary-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.analytics-shell{grid-template-columns:1fr;height:auto;min-height:100vh;overflow:visible}.analytics-shell>.app-sidebar{display:none}.analytics-main{padding:22px 14px 30px}.analytics-header{align-items:flex-start;flex-direction:column}.analytics-toolbar{width:100%;justify-content:space-between}.analytics-kpis{gap:7px}.analytics-kpi{gap:8px;padding:11px 9px}.analytics-kpi strong{font-size:18px}.analytics-kpi small{font-size:8px}.analytics-kpi span:not(.analytics-kpi-icon){font-size:7px}.analytics-panel{padding:13px}.daily-chart{gap:2px}.daily-column small{font-size:6px}}
+
+/* Desktop readability and responsive density pass */
+@media (min-width: 1401px) {
+  .workspace {
+    grid-template-columns: 210px 300px minmax(440px, 1fr) 270px;
+  }
+}
+@media (min-width: 761px) {
+  .app-sidebar { padding: 20px 12px 14px; }
+  .sidebar-brand { font-size: 18px; padding-bottom: 22px; }
+  .sidebar-link, .channel-link { font-size: 12px; padding-top: 11px; padding-bottom: 11px; }
+  .sidebar-section-label { font-size: 10px; }
+  .column-heading { padding: 22px 18px 16px; }
+  .column-heading h1 { font-size: 24px; }
+  .inbox-search { height: 40px; }
+  .inbox-search input { font-size: 12px; }
+  .status-tabs button { font-size: 11px; }
+  .conversation-row { padding: 14px 13px; }
+  .row-top strong { font-size: 12px; }
+  .row-top time, .row-preview { font-size: 10px; }
+  .row-bottom, .row-status { font-size: 9px; }
+  .thread-header { min-height: 78px; }
+  .thread-customer h2 { font-size: 15px; }
+  .thread-subtitle, .priority-label, .status-pill { font-size: 10px; }
+  .thread-toolbar { padding-top: 11px; padding-bottom: 11px; }
+  .text-action { font-size: 11px; }
+  .message-meta, .message-receipt { font-size: 10px; }
+  .message-bubble { font-size: 13px; }
+  .composer textarea { font-size: 13px; min-height: 70px; }
+  .send-button, .simulate-button { font-size: 10px; }
+  .details-heading h3 { font-size: 14px; }
+  .details-kicker, .detail-section-title { font-size: 9px; }
+  .customer-profile h2 { font-size: 15px; }
+  .customer-profile span, .detail-field, .detail-field strong { font-size: 11px; }
+  .assignee-card strong { font-size: 11px; }
+  .assignee-card small, .tag-chip, .muted-copy { font-size: 10px; }
+  .insight-card strong, .insight-card p { font-size: 11px; }
+
+  .automation-main, .analytics-main { padding: 26px clamp(22px, 2.4vw, 38px) 32px; }
+  .automation-header h1, .analytics-header h1 { font-size: 30px; }
+  .automation-header p, .analytics-header p { font-size: 13px; }
+  .automation-panel, .analytics-panel { padding: 20px; }
+  .automation-panel-heading h2, .analytics-panel-heading h2 { font-size: 16px; }
+  .automation-form label { font-size: 12px; }
+  .automation-form input, .automation-form select, .dry-run-panel textarea { font-size: 12px; padding: 11px 12px; }
+  .automation-note, .dry-run-panel p { font-size: 11px; }
+  .rule-title-wrap h3 { font-size: 13px; }
+  .rule-title-wrap small, .rule-action-list span, .rule-card-footer button { font-size: 10px; }
+  .execution-table th { font-size: 9px; }
+  .execution-table td { font-size: 11px; }
+  .analytics-kpi { padding: 17px 16px; }
+  .analytics-kpi small { font-size: 11px; }
+  .analytics-kpi strong { font-size: 25px; }
+  .analytics-kpi span:not(.analytics-kpi-icon) { font-size: 10px; }
+  .analytics-range, .analytics-legend { font-size: 10px; }
+  .status-breakdown, .channel-bar-row, .agent-workload-row { font-size: 11px; }
+  .agent-workload-head { font-size: 9px; }
+}
+@media (min-width: 761px) and (max-width: 1400px) {
+  .workspace { grid-template-columns: 190px 280px minmax(0, 1fr); }
+  .details-column { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .workspace { grid-template-columns: 64px 260px minmax(0, 1fr); }
+  .app-sidebar { padding-right: 7px; padding-left: 7px; }
+  .sidebar-brand { justify-content: center; padding-right: 0; padding-left: 0; font-size: 0; }
+  .sidebar-brand .brand-mark { width: 34px; height: 34px; }
+  .workspace-switcher { justify-content: center; padding: 7px; }
+  .workspace-switcher div:nth-child(2), .workspace-switcher > svg,
+  .sidebar-section-label, .sidebar-link span:not(.sidebar-count), .sidebar-count,
+  .channel-link:not(:first-of-type), .channel-link { display: none; }
+  .sidebar-link { justify-content: center; padding: 11px 0; }
+  .sidebar-status { justify-content: center; font-size: 0; }
+  .profile-row { justify-content: center; flex-wrap: wrap; }
+  .profile-meta, .profile-row .icon-button { display: none; }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .automation-main, .analytics-main { padding-top: 18px; padding-bottom: 20px; }
+  .automation-header { margin-bottom: 16px; }
+  .automation-stats { margin-bottom: 14px; }
+  .automation-panel, .analytics-panel { padding: 15px; }
+  .analytics-kpis { gap: 9px; margin-bottom: 10px; }
+  .analytics-primary-grid, .analytics-secondary-grid { gap: 10px; }
+  .daily-chart { height: 150px; }
+  .daily-bars { height: 118px; }
+}
