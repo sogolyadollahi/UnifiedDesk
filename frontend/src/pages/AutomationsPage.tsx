@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
-  Activity, ArrowLeft, Bot, CheckCircle2, CircleAlert, Clock3, FlaskConical,
+  Activity, ArrowLeft, BarChart3, Bot, CheckCircle2, CircleAlert, Clock3, FlaskConical,
   ListChecks, LoaderCircle, Power, RefreshCw, Save, Trash2, Workflow, X
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -61,7 +61,7 @@ function logSummary(log: AutomationLog) {
   };
 }
 
-export default function AutomationsPage({ onNavigate }: { onNavigate: () => void }) {
+export default function AutomationsPage({ onNavigate }: { onNavigate: (page: "inbox" | "automations" | "analytics") => void }) {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const [form, setForm] = useState(emptyForm);
@@ -191,8 +191,9 @@ export default function AutomationsPage({ onNavigate }: { onNavigate: () => void
           <div><strong>UnifiedDesk</strong><small>Support workspace</small></div>
         </div>
         <div className="sidebar-section-label">WORKSPACE</div>
-        <button className="sidebar-link" onClick={onNavigate}><ArrowLeft size={17} /><span>Inbox</span></button>
+        <button className="sidebar-link" onClick={() => onNavigate("inbox")}><ArrowLeft size={17} /><span>Inbox</span></button>
         <button className="sidebar-link active"><Workflow size={17} /><span>Automations</span><span className="sidebar-count">{enabledCount}</span></button>
+        <button className="sidebar-link" onClick={() => onNavigate("analytics")}><BarChart3 size={17} /><span>Analytics</span></button>
         <div className="sidebar-bottom">
           <div className="sidebar-status"><span className="online-dot" />Automation engine</div>
           <div className="profile-row">
