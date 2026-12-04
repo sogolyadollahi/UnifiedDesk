@@ -21,6 +21,7 @@ class Settings(BaseSettings):
 
     AI_PROVIDER: str = "mock"
     ANTHROPIC_API_KEY: str | None = None
+    ANTHROPIC_MODEL: str = "claude-3-5-haiku-latest"
 
     TELEGRAM_BOT_TOKEN: str | None = None
     TELEGRAM_WEBHOOK_SECRET: str | None = None
