@@ -107,6 +107,10 @@ npm run build
 6. **Analytics and demo tooling:** operational dashboard and traffic simulator.
 7. **Polish:** CI, architecture diagram, screenshots, setup guide, core test coverage, and a concise demo script.
 
+## Interview preparation
+
+See the [technical demo and interview guide](docs/interview-guide.md) for the architecture overview, 5–7 minute demo sequence, implementation trade-offs, limitations, and likely technical questions.
+
 ## Engineering principles
 
 - Keep routers thin; put business rules in services.
