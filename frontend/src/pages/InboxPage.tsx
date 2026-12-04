@@ -2,16 +2,16 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity, ArrowDownLeft, Check, CheckCheck, ChevronDown, Headset, Inbox,
   LifeBuoy, LogOut, MessageCircle, MoreHorizontal, Paperclip, Plus, Search,
-  Send, ShieldCheck, Sparkles, Tag, Wifi, WifiOff, X
+  Send, ShieldCheck, Sparkles, Tag, Wifi, WifiOff, X, Workflow, Route
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
-  assignConversation, getConversation, getConversations, getMessages,
+  assignConversation, autoAssignConversation, getConversation, getConversations, getMessages,
   sendMessage, simulateInbound, updateConversation
 } from "../api/client";
 import type {
-  Conversation, ConversationPriority, ConversationStatus, Message, MessagePage, RealtimeEvent
+  Conversation, ConversationPriority, ConversationStatus, Message, MessagePage, RealtimeEvent, RoutingStrategy
 } from "../api/types";
 import { useAuthStore } from "../store/auth";
 
@@ -56,7 +56,7 @@ function initials(name: string | null | undefined) {
   return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 }
 
-export default function InboxPage() {
+export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
   const queryClient = useQueryClient();
   const { token, user, logout } = useAuthStore();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("open");
@@ -67,6 +67,7 @@ export default function InboxPage() {
   const [tagDraft, setTagDraft] = useState("");
   const [typingAgent, setTypingAgent] = useState(false);
   const [connected, setConnected] = useState(false);
+  const [routingStrategy, setRoutingStrategy] = useState<RoutingStrategy>("least_loaded");
   const socketRef = useRef<WebSocket | null>(null);
   const messageEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -234,6 +235,14 @@ export default function InboxPage() {
     }
   });
 
+  const autoAssignMutation = useMutation({
+    mutationFn: () => autoAssignConversation(selectedId!, routingStrategy),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["conversation", selectedId] });
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+    }
+  });
+
   const channelOptions = useMemo(
     () => Array.from(new Set((conversationQuery.data?.items ?? []).map((item) => item.channel))),
     [conversationQuery.data]
@@ -283,6 +292,7 @@ export default function InboxPage() {
         </div>
         <div className="sidebar-section-label">WORKSPACE</div>
         <button className="sidebar-link active"><Inbox size={17} /><span>Inbox</span><span className="sidebar-count">{conversations.length}</span></button>
+        <button className="sidebar-link" onClick={onNavigate}><Workflow size={17} /><span>Automations</span></button>
         <div className="sidebar-section-label channels-label">CHANNELS</div>
         <button className={"channel-link " + (channelFilter === "all" ? "selected" : "")} onClick={() => setChannelFilter("all")}><span className="channel-dot all-dot"><MessageCircle size={12} /></span>All channels</button>
         {channelOptions.map((channel) => (
@@ -400,6 +410,8 @@ export default function InboxPage() {
             <div className="detail-section">
               <div className="detail-section-title">ASSIGNMENT <button className="text-action small" onClick={() => assignMutation.mutate()} disabled={assignMutation.isPending}><Plus size={13} />Assign to me</button></div>
               <div className="assignee-card"><div className="assignee-avatar">{initials(detail.assignee?.name ?? user?.name)}</div><div><strong>{detail.assignee?.name ?? "Unassigned"}</strong><small>{detail.assignee?.email ?? "No agent assigned"}</small></div><ChevronDown size={15} /></div>
+              <div className="auto-route-controls"><select aria-label="Automatic routing strategy" value={routingStrategy} onChange={(event) => setRoutingStrategy(event.target.value as RoutingStrategy)}><option value="least_loaded">Least loaded</option><option value="round_robin">Round robin</option></select><button className="auto-route-button" onClick={() => autoAssignMutation.mutate()} disabled={autoAssignMutation.isPending || isResolved}><Route size={13} />{autoAssignMutation.isPending ? "Routing…" : "Auto-assign"}</button></div>
+              {autoAssignMutation.isError && <div className="inline-error">{autoAssignMutation.error.message}</div>}
               {assignMutation.isError && <div className="inline-error">{assignMutation.error.message}</div>}
             </div>
             <div className="detail-section">
