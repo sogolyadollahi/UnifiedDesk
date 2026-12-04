@@ -22,10 +22,12 @@ function shortDate(value: string) {
   });
 }
 
-function duration(value: number | null, unit: string) {
+function duration(value: number | null, unit: "min" | "hrs") {
   if (value === null) return "—";
-  if (value < 1) return Math.round(value * 60) + " min";
-  return value.toFixed(1) + " " + unit;
+  if (unit === "min") {
+    return value < 60 ? value.toFixed(1) + " min" : (value / 60).toFixed(1) + " hrs";
+  }
+  return value < 1 ? Math.round(value * 60) + " min" : value.toFixed(1) + " hrs";
 }
 
 export default function AnalyticsPage({
