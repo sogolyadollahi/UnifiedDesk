@@ -14,7 +14,7 @@ UnifiedDesk is an independent portfolio-scale omnichannel customer-communication
 - Authenticated WebSocket endpoint with typed realtime events.
 - In-process event fan-out for message and conversation changes.
 - Simulated inbound customer messages for end-to-end inbox demonstrations.
-- React three-pane inbox with live refresh, reconnection, typing events, and responsive layout.
+- React three-pane inbox with live refresh, reconnection, typing events, and responsive layout.\n- Telegram Bot API integration for inbound messages and outbound agent replies.\n- Team-based automatic routing with round-robin and least-loaded strategies.\n- Configurable automation rules, supported actions, dry-run evaluation, and execution logs.\n- AI copilot with summaries, intent classification, sentiment scoring, and human-reviewed reply drafts.
 
 ## Technology
 
