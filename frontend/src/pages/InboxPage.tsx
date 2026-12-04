@@ -443,6 +443,13 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
               <div className="detail-section-title">AI INSIGHTS <Sparkles size={14} /></div>
               <div className="insight-card"><div><span className="insight-icon"><ShieldCheck size={14} /></span><strong>Detected intent</strong></div><p>{detail.intent?.replaceAll("_", " ") ?? "Not classified yet"}</p></div>
               <div className="insight-card"><div><span className="insight-icon sentiment"><Activity size={14} /></span><strong>Sentiment</strong></div><p>{detail.sentiment === null ? "Not analyzed yet" : detail.sentiment > 0.25 ? "Positive" : detail.sentiment < -0.25 ? "Negative" : "Neutral"}{detail.sentiment !== null && <small> · score {detail.sentiment.toFixed(2)}</small>}</p></div>
+              {copilotResult && <div className="copilot-result">
+                <div className="copilot-result-heading"><Sparkles size={14} /><strong>Copilot analysis</strong><small>{copilotResult.provider}</small></div>
+                <p className="copilot-summary">{copilotResult.summary}</p>
+                <div className="copilot-meta"><span>Intent: <strong>{copilotResult.intent.replaceAll("_", " ")}</strong></span><span>Confidence: <strong>{Math.round(copilotResult.confidence * 100)}%</strong></span></div>
+                <div className="copilot-suggestion"><span>Suggested reply · review before sending</span><p>{copilotResult.suggested_reply}</p><button type="button" onClick={() => setDraft(copilotResult.suggested_reply)}>Use this draft</button></div>
+                {copilotResult.automation_outcomes.length > 0 && <small className="copilot-automation-note">{copilotResult.automation_outcomes.length} sentiment automation(s) evaluated.</small>}
+              </div>}
             </div>
           </>
         ) : (
