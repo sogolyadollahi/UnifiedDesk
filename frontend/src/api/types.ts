@@ -141,3 +141,16 @@ export interface RoutingResult {
   strategy: RoutingStrategy;
   assigned_agent_id: string;
 }
+
+
+export interface CopilotResult {
+  conversation_id: string;
+  provider: string;
+  summary: string;
+  intent: string;
+  sentiment: number;
+  sentiment_label: "negative" | "neutral" | "positive";
+  confidence: number;
+  suggested_reply: string;
+  automation_outcomes: Array<Record<string, unknown>>;
+}
