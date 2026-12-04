@@ -23,8 +23,8 @@ router = APIRouter(prefix="/ai", tags=["AI Copilot"])
 async def post_copilot_analysis(
     conversation_id: UUID,
     db: AsyncSession = Depends(get_db),
-    provider: AIProvider = Depends(get_ai_provider),
     _current_user: User = Depends(get_current_user),
+    provider: AIProvider = Depends(get_ai_provider),
 ) -> CopilotResponse:
     result = await analyze_conversation(db, conversation_id, provider)
     await realtime_manager.publish(
