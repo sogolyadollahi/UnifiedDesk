@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  Activity, ArrowDownLeft, ArrowLeft, ArrowUpRight, BarChart3, Clock3,
+  Activity, ArrowDownLeft, ArrowUpRight, BarChart3, Clock3,
   Headset, Inbox, MessageCircle, RefreshCw, Workflow
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
