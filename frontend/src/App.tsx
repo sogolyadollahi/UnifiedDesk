@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { getCurrentUser } from "./api/client";
+import AnalyticsPage from "./pages/AnalyticsPage";
 import AutomationsPage from "./pages/AutomationsPage";
 import InboxPage from "./pages/InboxPage";
 import LoginPage from "./pages/LoginPage";
@@ -9,7 +10,7 @@ import { useAuthStore } from "./store/auth";
 export default function App() {
   const { token, user, setUser, logout } = useAuthStore();
   const [checkingSession, setCheckingSession] = useState(Boolean(token));
-  const [activePage, setActivePage] = useState<"inbox" | "automations">("inbox");
+  const [activePage, setActivePage] = useState<"inbox" | "automations" | "analytics">("inbox");
 
   useEffect(() => {
     if (!token || user) {
@@ -34,8 +35,11 @@ export default function App() {
 
   if (checkingSession) return <div className="app-loading">Restoring your workspace…</div>;
   if (!token || !user) return <LoginPage />;
-  if (activePage === "automations") {
-    return <AutomationsPage onNavigate={() => setActivePage("inbox")} />;
+  if (activePage === "analytics") {
+    return <AnalyticsPage onNavigate={setActivePage} />;
   }
-  return <InboxPage onNavigate={() => setActivePage("automations")} />;
+  if (activePage === "automations") {
+    return <AutomationsPage onNavigate={setActivePage} />;
+  }
+  return <InboxPage onNavigate={setActivePage} />;
 }
