@@ -1,4 +1,5 @@
 import type {
+  CopilotResult,
   Conversation,
   ConversationDetail,
   ConversationPage,
@@ -160,4 +161,12 @@ export function autoAssignConversation(
     method: "POST",
     body: JSON.stringify({ strategy })
   });
+}
+
+
+export function analyzeConversation(conversationId: string) {
+  return request<CopilotResult>(
+    "/ai/conversations/" + conversationId + "/copilot",
+    { method: "POST" }
+  );
 }
