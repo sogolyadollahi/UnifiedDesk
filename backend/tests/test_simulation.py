@@ -6,6 +6,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 
 from app.api.deps import get_current_user
+from app.core.config import settings
 from app.db.session import get_db
 from app.main import app
 from app.models.enums import ConversationStatus
@@ -13,7 +14,8 @@ from app.models.enums import ConversationStatus
 client = TestClient(app)
 
 
-def test_simulated_inbound_message_is_persisted_and_returned() -> None:
+def test_simulated_inbound_message_is_persisted_and_returned(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "ENABLE_DEMO_TOOLS", True)
     conversation_id = uuid4()
     conversation = SimpleNamespace(
         id=conversation_id,
@@ -76,7 +78,8 @@ def test_simulated_inbound_message_requires_authentication() -> None:
     assert response.status_code == 401
 
 
-def test_simulated_inbound_message_rejects_blank_content() -> None:
+def test_simulated_inbound_message_rejects_blank_content(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "ENABLE_DEMO_TOOLS", True)
     async def override_get_db():
         yield AsyncMock()
 
@@ -97,3 +100,26 @@ def test_simulated_inbound_message_rejects_blank_content() -> None:
         app.dependency_overrides.clear()
 
     assert response.status_code == 422
+
+
+def test_simulated_inbound_message_is_disabled_outside_development(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "DEBUG", False)
+    monkeypatch.setattr(settings, "ENABLE_DEMO_TOOLS", False)
+
+    async def override_current_user():
+        return SimpleNamespace(id=uuid4())
+
+    app.dependency_overrides[get_current_user] = override_current_user
+    try:
+        response = client.post(
+            "/api/v1/dev/simulate-inbound",
+            json={
+                "conversation_id": str(uuid4()),
+                "content": "Hello",
+            },
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Development tools are disabled"
