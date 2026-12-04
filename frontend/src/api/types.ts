@@ -154,3 +154,43 @@ export interface CopilotResult {
   suggested_reply: string;
   automation_outcomes: Array<Record<string, unknown>>;
 }
+
+export interface AnalyticsKpis {
+  total_conversations: number;
+  open_conversations: number;
+  pending_conversations: number;
+  resolved_conversations: number;
+  avg_first_response_minutes: number | null;
+  avg_resolution_hours: number | null;
+  inbound_messages: number;
+  outbound_messages: number;
+}
+
+export interface DailyMetric {
+  date: string;
+  conversations: number;
+  resolved: number;
+}
+
+export interface BreakdownMetric {
+  label: string;
+  count: number;
+}
+
+export interface AgentWorkload {
+  agent_id: string;
+  name: string;
+  active_conversations: number;
+  resolved_conversations: number;
+}
+
+export interface AnalyticsOverview {
+  period_days: number;
+  start_date: string;
+  end_date: string;
+  kpis: AnalyticsKpis;
+  daily: DailyMetric[];
+  channels: BreakdownMetric[];
+  statuses: BreakdownMetric[];
+  agents: AgentWorkload[];
+}
