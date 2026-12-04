@@ -170,3 +170,10 @@ export function analyzeConversation(conversationId: string) {
     { method: "POST" }
   );
 }
+
+
+import type { AnalyticsOverview } from "./types";
+
+export function getAnalyticsOverview(days: 7 | 30 | 90) {
+  return request<AnalyticsOverview>("/analytics/overview?days=" + days);
+}
