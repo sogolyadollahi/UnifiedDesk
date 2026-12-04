@@ -67,7 +67,8 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
   const [tagDraft, setTagDraft] = useState("");
   const [typingAgent, setTypingAgent] = useState(false);
   const [connected, setConnected] = useState(false);
-  const [routingStrategy, setRoutingStrategy] = useState<RoutingStrategy>("least_loaded");\n  const [copilotResult, setCopilotResult] = useState<CopilotResult | null>(null);
+  const [routingStrategy, setRoutingStrategy] = useState<RoutingStrategy>("least_loaded");
+  const [copilotResult, setCopilotResult] = useState<CopilotResult | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const messageEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -243,7 +244,16 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
     }
   });
 
-  const copilotMutation = useMutation({\n    mutationFn: () => analyzeConversation(selectedId!),\n    onSuccess: (result) => {\n      setCopilotResult(result);\n      queryClient.invalidateQueries({ queryKey: ["conversation", selectedId] });\n      queryClient.invalidateQueries({ queryKey: ["conversations"] });\n    }\n  });\n\n  const channelOptions = useMemo(
+  const copilotMutation = useMutation({
+    mutationFn: () => analyzeConversation(selectedId!),
+    onSuccess: (result) => {
+      setCopilotResult(result);
+      queryClient.invalidateQueries({ queryKey: ["conversation", selectedId] });
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+    }
+  });
+
+  const channelOptions = useMemo(
     () => Array.from(new Set((conversationQuery.data?.items ?? []).map((item) => item.channel))),
     [conversationQuery.data]
   );
@@ -366,7 +376,8 @@ export default function InboxPage({ onNavigate }: { onNavigate: () => void }) {
             </div>
             <div className="composer-wrap">
               {sendMutation.isError && <div className="inline-error">{sendMutation.error.message}</div>}
-              {inboundMutation.isError && <div className="inline-error">{inboundMutation.error.message}</div>}\n              {copilotMutation.isError && <div className="inline-error">{copilotMutation.error.message}</div>}
+              {inboundMutation.isError && <div className="inline-error">{inboundMutation.error.message}</div>}
+              {copilotMutation.isError && <div className="inline-error">{copilotMutation.error.message}</div>}
               <form className="composer" onSubmit={handleSend}>
                 <textarea
                   value={draft}
