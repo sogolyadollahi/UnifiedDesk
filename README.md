@@ -18,7 +18,7 @@ UnifiedDesk is an independent portfolio-scale omnichannel customer-communication
 - Telegram Bot API integration for inbound messages and outbound agent replies.
 - Team-based automatic routing with round-robin and least-loaded strategies.
 - Configurable automation rules, supported actions, dry-run evaluation, and execution logs.
-- AI copilot with summaries, intent classification, sentiment scoring, and human-reviewed reply drafts.
+- AI copilot with summaries, intent classification, sentiment scoring, and human-reviewed reply drafts.\n- Operations analytics dashboard with conversation trends, response/resolution times, channel mix, and agent workload.
 
 ## Technology
 
@@ -120,3 +120,29 @@ npm run build
 ## Telegram channel integration
 
 The Telegram Bot API adapter supports inbound customer text messages, outbound agent replies, local long polling, and secret-validated webhooks. See [Telegram integration setup](docs/telegram.md) for configuration and run instructions.
+
+
+## Analytics dashboard
+
+The authenticated dashboard is available from the workspace sidebar and at `GET /api/v1/analytics/overview?days=30`. Supported reporting windows are 7, 30, and 90 days. Metrics are calculated from stored conversations and messages; averages exclude conversations without the timestamps required for each metric.
+
+## Local analytics demo data
+
+The demo-data generator creates tagged customers, conversations, and messages for the dashboard. It does not call external channel APIs.
+
+1. Copy `.env.example` to the repository-root `.env` if you have not already done so.
+2. Keep `ENABLE_DEMO_TOOLS=true` only in your local development environment.
+3. Start PostgreSQL and run the normal database seed command so online demo agents exist.
+4. From the backend directory, run:
+
+```powershell
+python -m scripts.generate_demo_analytics --count 60
+```
+
+To replace the previously generated analytics dataset:
+
+```powershell
+python -m scripts.generate_demo_analytics --count 60 --reset
+```
+
+The script refuses to run unless `ENABLE_DEMO_TOOLS=true`. Generated customers and conversations are tagged `analytics-demo`; do not enable demo tooling in a production deployment.
