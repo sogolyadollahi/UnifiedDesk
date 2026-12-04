@@ -26,8 +26,22 @@ def test_analytics_endpoint_requires_authentication() -> None:
 
 
 def test_analytics_endpoint_rejects_unsupported_period() -> None:
-    response = client.get("/api/v1/analytics/overview?days=14")
-    assert response.status_code == 401
+    session = AsyncMock()
+
+    async def override_get_db():
+        yield session
+
+    async def override_current_user():
+        return SimpleNamespace(id=uuid4())
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_current_user
+    try:
+        response = client.get("/api/v1/analytics/overview?days=14")
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 422
 
 
 async def test_analytics_aggregates_conversations_messages_and_agents() -> None:
