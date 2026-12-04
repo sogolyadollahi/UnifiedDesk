@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.main import app
-from app.models.enums import ConversationStatus, MessageDirection
+from app.models.enums import ConversationStatus, MessageDirection, MessageSenderType
 from app.services.analytics_service import get_analytics_overview
 
 client = TestClient(app)
@@ -64,12 +64,14 @@ def test_analytics_aggregates_conversations_messages_and_agents() -> None:
             id=uuid4(),
             conversation_id=conversation_id,
             direction=MessageDirection.INBOUND,
+            sender_type=MessageSenderType.CUSTOMER,
             created_at=created + timedelta(minutes=5),
         ),
         SimpleNamespace(
             id=uuid4(),
             conversation_id=conversation_id,
             direction=MessageDirection.OUTBOUND,
+            sender_type=MessageSenderType.AGENT,
             created_at=created + timedelta(minutes=20),
         ),
     ]
