@@ -1,4 +1,5 @@
 import type {
+  AnalyticsOverview,
   CopilotResult,
   Conversation,
   ConversationDetail,
@@ -171,8 +172,6 @@ export function analyzeConversation(conversationId: string) {
   );
 }
 
-
-import type { AnalyticsOverview } from "./types";
 
 export function getAnalyticsOverview(days: 7 | 30 | 90) {
   return request<AnalyticsOverview>("/analytics/overview?days=" + days);
