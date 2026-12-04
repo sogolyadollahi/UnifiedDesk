@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -44,7 +45,7 @@ def test_analytics_endpoint_rejects_unsupported_period() -> None:
     assert response.status_code == 422
 
 
-async def test_analytics_aggregates_conversations_messages_and_agents() -> None:
+def test_analytics_aggregates_conversations_messages_and_agents() -> None:
     today = date(2026, 12, 4)
     created = datetime(2026, 12, 3, 10, 0, tzinfo=UTC)
     resolved = created + timedelta(hours=2)
@@ -82,7 +83,7 @@ async def test_analytics_aggregates_conversations_messages_and_agents() -> None:
         ]
     )
 
-    overview = await get_analytics_overview(session, period_days=7, today=today)
+    overview = asyncio.run(get_analytics_overview(session, period_days=7, today=today))
 
     assert overview.kpis.total_conversations == 1
     assert overview.kpis.resolved_conversations == 1
@@ -95,14 +96,14 @@ async def test_analytics_aggregates_conversations_messages_and_agents() -> None:
     assert overview.daily[-2].conversations == 1
 
 
-async def test_analytics_returns_empty_metrics_without_conversations() -> None:
+def test_analytics_returns_empty_metrics_without_conversations() -> None:
     session = AsyncMock()
     session.execute = AsyncMock(
         side_effect=[_result([]), _result([])]
     )
 
-    overview = await get_analytics_overview(
-        session, period_days=7, today=date(2026, 12, 4)
+    overview = asyncio.run(
+        get_analytics_overview(session, period_days=7, today=date(2026, 12, 4))
     )
 
     assert overview.kpis.total_conversations == 0
@@ -111,10 +112,10 @@ async def test_analytics_returns_empty_metrics_without_conversations() -> None:
     assert len(overview.daily) == 7
 
 
-async def test_analytics_service_rejects_unsupported_period() -> None:
+def test_analytics_service_rejects_unsupported_period() -> None:
     session = AsyncMock()
     try:
-        await get_analytics_overview(session, period_days=14)
+        asyncio.run(get_analytics_overview(session, period_days=14))
     except Exception as exc:
         assert getattr(exc, "status_code", None) == 422
     else:
