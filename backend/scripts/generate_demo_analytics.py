@@ -107,7 +107,7 @@ async def generate_demo_data(count: int, reset: bool) -> None:
         for index in range(count):
             customer = customers[index % len(customers)]
             created_at = now - timedelta(
-                days=rng.randint(0, 89),
+                days=rng.randint(1, 89),
                 hours=rng.randint(0, 23),
                 minutes=rng.randint(0, 59),
             )
