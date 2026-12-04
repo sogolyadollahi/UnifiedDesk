@@ -98,7 +98,7 @@ npm run build
 2. **Realtime inbox:** React three-pane inbox, WebSocket events, and simulated inbound/outbound messages.
 3. **Telegram:** real inbound messages and agent replies delivered through the Telegram Bot API.
 4. **Routing and automation:** agent assignment strategies, rule evaluation, actions, and execution logs.
-5. **AI copilot:** reply suggestions, intent, sentiment, summaries, and human handoff.
+5. **AI copilot:** reply suggestions, intent, sentiment, summaries, and human handoff. See [AI copilot setup](docs/ai-copilot.md).
 6. **Analytics and demo tooling:** operational dashboard and traffic simulator.
 7. **Polish:** CI, architecture diagram, screenshots, setup guide, core test coverage, and a concise demo script.
 
