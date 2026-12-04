@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "UnifiedDesk"
     APP_VERSION: str = "0.1.0"
     DEBUG: bool = False
+    ENABLE_DEMO_TOOLS: bool = False
     API_PREFIX: str = "/api/v1"
 
     DATABASE_URL: str = (
