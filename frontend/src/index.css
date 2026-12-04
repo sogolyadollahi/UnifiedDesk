@@ -89,3 +89,20 @@
 .auto-route-button:hover{background:rgba(139,124,255,.16)}
 @media(max-width:1100px){.automation-shell{grid-template-columns:190px minmax(0,1fr)}.automation-grid{grid-template-columns:1fr}.automation-right-column{grid-template-columns:minmax(0,1.4fr) minmax(240px,.8fr)}}
 @media(max-width:760px){.automation-shell{grid-template-columns:1fr;height:auto;min-height:100vh;overflow:visible}.automation-shell>.app-sidebar{display:none}.automation-main{padding:22px 14px 35px}.automation-header{align-items:flex-start}.automation-header h1{font-size:23px}.automation-stats{gap:7px}.automation-stat{gap:8px;padding:11px 9px}.automation-stat strong{font-size:16px}.automation-stat small{font-size:8px}.stat-icon{width:29px;height:29px}.automation-right-column{grid-template-columns:1fr}.automation-panel{padding:14px}.automation-grid{grid-template-columns:1fr}}
+
+
+/* AI copilot */
+.copilot-trigger{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(139,124,255,.25);border-radius:6px;background:rgba(139,124,255,.09);color:#c0b9ff;font-size:9px;font-weight:700}
+.copilot-trigger:hover{background:rgba(139,124,255,.16)}
+.copilot-result{margin-top:11px;padding:11px;border:1px solid rgba(139,124,255,.2);border-radius:7px;background:rgba(139,124,255,.045)}
+.copilot-result-heading{display:flex;align-items:center;gap:7px;color:#b8afff}
+.copilot-result-heading strong{color:#d5d0ff;font-size:9px}
+.copilot-result-heading small{margin-left:auto;color:#7e8ba0;font-size:8px;text-transform:capitalize}
+.copilot-summary{margin:10px 0;color:#c5cfdd;font-size:9px;line-height:1.6}
+.copilot-meta{display:flex;flex-wrap:wrap;gap:10px;color:#8491a5;font-size:8px}
+.copilot-meta strong{color:#c9c1ff;font-weight:600;text-transform:capitalize}
+.copilot-suggestion{margin-top:11px;padding:10px;border-radius:6px;background:rgba(0,0,0,.16)}
+.copilot-suggestion>span{color:#9e95ee;font-size:8px;font-weight:700;letter-spacing:.5px}
+.copilot-suggestion p{margin:7px 0;color:#d4dbe6;font-size:9px;line-height:1.6}
+.copilot-suggestion button{padding:6px 8px;border:1px solid rgba(139,124,255,.22);border-radius:5px;background:rgba(139,124,255,.1);color:#c2baff;font-size:8px}
+.copilot-automation-note{display:block;margin-top:8px;color:#65cda8;font-size:8px}
