@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
+from app.core.config import settings
 from app.db.session import get_db
 from app.models.user import User
 from app.realtime.events import build_event
@@ -21,6 +22,14 @@ async def simulate_inbound_message(
     db: AsyncSession = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> MessageRead:
+    if not (settings.DEBUG or settings.ENABLE_DEMO_TOOLS):
+        from fastapi import HTTPException, status
+
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Development tools are disabled",
+        )
+
     message = await receive_simulated_message(
         db,
         payload.conversation_id,
