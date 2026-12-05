@@ -2,7 +2,7 @@
 
 UnifiedDesk is a portfolio-scale omnichannel customer-communication platform. It brings customer conversations from multiple channels into one agent workspace and demonstrates the backend and frontend workflows behind a modern support operation.
 
-> Independent portfolio project. It is not affiliated with or branded as Connexease.
+> Independent portfolio project. It is not affiliated with or branded.
 
 ## Product scope
 
